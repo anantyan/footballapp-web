@@ -45,17 +45,17 @@ function MatchBroadcastCard({ match, index }: { match: MatchItem; index: number 
       <Link
         to="/match/$league/$eventId"
         params={{ league: match.league, eventId: match.id }}
-        className="group flex flex-col gap-3 rounded-2xl border border-[var(--fb-border)] bg-[var(--fb-surface)] p-4 transition-colors hover:border-[var(--fb-emerald)]/55"
+        className="fluent-card group flex flex-col gap-3 rounded-xl p-4"
       >
         <div className="flex items-center justify-between gap-2 text-[11px]">
           <div className="flex items-center gap-2">
             {isLive ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--fb-live)]/15 px-2.5 py-0.5 font-bold text-[var(--fb-live)]">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--fb-live)]/15 px-2.5 py-0.5 font-bold text-[var(--fb-live)]">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--fb-live)]" />
                 <span>LIVE · {match.statusDetail}</span>
               </span>
             ) : (
-              <span className="font-mono-num rounded-full bg-[var(--fb-elevated)] px-2.5 py-0.5 font-semibold text-[var(--fb-muted)]">
+              <span className="font-mono-num rounded-md bg-[var(--fb-elevated)] px-2.5 py-0.5 font-semibold text-[var(--fb-muted)]">
                 {match.state === "post" ? match.statusDetail : formatLocalKickoff(match.dateIso)}
               </span>
             )}
@@ -95,7 +95,7 @@ function MatchBroadcastCard({ match, index }: { match: MatchItem; index: number 
           </div>
 
           {/* Center Score Pill */}
-          <div className="font-mono-num flex min-w-[74px] items-center justify-center gap-1.5 rounded-xl border border-[var(--fb-border)] bg-[var(--fb-elevated)] px-3 py-1.5 text-base font-extrabold tracking-tight">
+          <div className="font-mono-num flex min-w-[74px] items-center justify-center gap-1.5 rounded-lg border border-[var(--fb-border)] bg-[var(--fb-elevated)] px-3 py-1.5 text-base font-extrabold tracking-tight">
             {match.state === "pre" ? (
               <span className="text-xs font-bold text-[var(--fb-muted)]">VS</span>
             ) : (
@@ -172,10 +172,10 @@ export function MatchesPage() {
   }, [matchesQuery.data, statusFilter, followedOnly, favoriteIds, search]);
 
   return (
-    <div className="space-y-6">
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[var(--fb-border)] bg-[var(--fb-surface)] p-5 sm:p-6">
+    <div className="space-y-8">
+      <section className="fluent-card flex flex-wrap items-center justify-between gap-4 rounded-xl p-5 sm:p-6">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--fb-emerald)]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--fb-emerald)]">
+          <div className="inline-flex items-center gap-1.5 rounded-md bg-[var(--fb-emerald)]/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--fb-emerald)]">
             <Broadcast size={13} weight="fill" />
             <span>Matchday Live Hub</span>
           </div>
@@ -193,7 +193,7 @@ export function MatchesPage() {
       {/* Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-[var(--fb-border)] bg-[var(--fb-surface)] p-0.5 text-xs">
+          <div className="fluent-control inline-flex rounded-lg p-0.5 text-xs">
             {(
               [
                 { id: "all", label: "All" },
@@ -206,7 +206,7 @@ export function MatchesPage() {
                 key={pill.id}
                 type="button"
                 onClick={() => setStatusFilter(pill.id)}
-                className={`rounded-lg px-3 py-1 font-semibold ${
+                className={`rounded-md px-3 py-1 font-semibold ${
                   statusFilter === pill.id
                     ? "bg-[var(--fb-emerald)] text-[var(--fb-emerald-fg)]"
                     : "text-[var(--fb-muted)] hover:text-[var(--fb-ink)]"
@@ -220,10 +220,10 @@ export function MatchesPage() {
           <button
             type="button"
             onClick={() => setFollowedOnly((v) => !v)}
-            className={`flex h-8 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold ${
+            className={`flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold ${
               followedOnly
                 ? "border-[var(--fb-emerald)] bg-[var(--fb-emerald)]/15 text-[var(--fb-emerald)]"
-                : "border-[var(--fb-border)] bg-[var(--fb-surface)] text-[var(--fb-muted)]"
+                : "fluent-control text-[var(--fb-muted)]"
             }`}
           >
             <Star size={13} weight={followedOnly ? "fill" : "regular"} />
@@ -242,27 +242,27 @@ export function MatchesPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter club or stadium..."
-            className="h-9 w-full rounded-xl border border-[var(--fb-border)] bg-[var(--fb-surface)] pr-3 pl-8 text-xs text-[var(--fb-ink)] placeholder:text-[var(--fb-muted)]/60 focus:border-[var(--fb-emerald)] focus:outline-none"
+            className="fluent-control h-9 w-full rounded-lg pr-3 pl-8 text-xs text-[var(--fb-ink)] placeholder:text-[var(--fb-muted)]/60 focus:border-[var(--fb-emerald)] focus:outline-none"
           />
         </div>
       </div>
 
       {/* Matches Grid */}
       {matchesQuery.isLoading ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
           {SKELETON_MATCHES.map((k) => (
             <div
               key={k}
-              className="h-32 animate-pulse rounded-2xl border border-[var(--fb-border)] bg-[var(--fb-surface)]"
+              className="h-32 animate-pulse rounded-xl border border-[var(--fb-border)] bg-[var(--fb-surface)]"
             />
           ))}
         </div>
       ) : matchesQuery.isError ? (
-        <div className="rounded-2xl border border-rose-500/35 bg-rose-500/10 p-6 text-center text-xs text-rose-300">
-          Gagal memuat jadwal pertandingan dari ESPN Soccer API.
+        <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-6 text-center text-xs text-rose-300">
+          Gagal memuat jadwal pertandingan. Periksa koneksi internet Anda.
         </div>
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border border-[var(--fb-border)] bg-[var(--fb-surface)] p-10 text-center">
+        <div className="fluent-card flex flex-col items-center rounded-xl p-10 text-center">
           <ShieldStar size={26} weight="duotone" className="text-[var(--fb-emerald)]" />
           <p className="mt-2 text-sm font-bold">Tidak ada pertandingan untuk filter saat ini.</p>
           <p className="mt-1 text-xs text-[var(--fb-muted)]">
@@ -270,7 +270,7 @@ export function MatchesPage() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
           {filtered.map((match, idx) => (
             <MatchBroadcastCard key={match.id} match={match} index={idx} />
           ))}

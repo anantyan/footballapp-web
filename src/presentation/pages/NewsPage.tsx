@@ -10,7 +10,7 @@ export function NewsPage() {
   const leagueInfo = EUROPEAN_LEAGUES.find((l) => l.code === activeLeague);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="border-b border-[var(--fb-border)] pb-4">
         <h1 className="text-2xl font-extrabold tracking-tight">
           {leagueInfo?.shortName ?? "Football"} Headlines
@@ -23,21 +23,18 @@ export function NewsPage() {
       <LeagueSwitcherBar />
 
       {newsQuery.isLoading ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3">
           {["n1", "n2", "n3"].map((k) => (
             <div
               key={k}
-              className="h-64 animate-pulse rounded-2xl border border-[var(--fb-border)] bg-[var(--fb-surface)]"
+              className="h-64 animate-pulse rounded-xl border border-[var(--fb-border)] bg-[var(--fb-surface)]"
             />
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
           {(newsQuery.data ?? []).map((item) => (
-            <article
-              key={item.id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-[var(--fb-border)] bg-[var(--fb-surface)]"
-            >
+            <article key={item.id} className="fluent-card flex flex-col overflow-hidden rounded-xl">
               {item.imageUrl && (
                 <img
                   src={item.imageUrl}

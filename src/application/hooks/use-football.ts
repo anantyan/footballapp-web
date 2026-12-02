@@ -4,6 +4,7 @@ import {
   fetchApiFootballMatchSummary,
   fetchApiFootballMatches,
   fetchApiFootballStandings,
+  resolveApiFootballEnv,
 } from "@/infrastructure/api/api-football.api";
 import {
   fetchLeagueClubs,
@@ -12,48 +13,86 @@ import {
   fetchLeagueStandings,
   fetchMatchSummary,
 } from "@/infrastructure/api/espn-soccer.api";
-import { useFootballStore } from "@/presentation/stores/football.store";
 import { useQuery } from "@tanstack/react-query";
 
-function useActiveProviderConfig() {
-  const dataSource = useFootballStore((s) => s.dataSource);
-  const customProviderKey = useFootballStore((s) => s.customProviderKey);
-  const season = useFootballStore((s) => s.apiFootballSeason);
-  const useApiFootball = dataSource === "api-football" && customProviderKey.trim().length > 0;
-  return { useApiFootball, customProviderKey, season };
+const FALLBACK_COOLDOWN_MS = 5 * 60_000;
+let fallbackCooldownUntil = 0;
+
+export function resetApiFootballFallbackState(): void {
+  fallbackCooldownUntil = 0;
+}
+
+export async function executeWithFallback<T>(options: {
+  hasKey: boolean;
+  primary: () => Promise<T>;
+  fallback: () => Promise<T>;
+  isEmpty?: (val: T) => boolean;
+}): Promise<T> {
+  if (!options.hasKey || Date.now() < fallbackCooldownUntil) {
+    return options.fallback();
+  }
+
+  try {
+    const result = await options.primary();
+    if (options.isEmpty?.(result)) {
+      return options.fallback();
+    }
+    return result;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw error;
+    }
+    fallbackCooldownUntil = Date.now() + FALLBACK_COOLDOWN_MS;
+    return options.fallback();
+  }
 }
 
 export function useLeagueMatchesQuery(league: LeagueCode) {
-  const { useApiFootball, customProviderKey, season } = useActiveProviderConfig();
+  const { apiKey, season } = resolveApiFootballEnv();
+  const hasKey = apiKey.length > 0;
   return useQuery({
-    queryKey: ["football", "matches", league, useApiFootball ? "api-football" : "espn", season],
+    queryKey: ["football", "matches", league, hasKey ? `af-${season}` : "espn"],
     queryFn: ({ signal }) =>
-      useApiFootball
-        ? fetchApiFootballMatches(league, season, customProviderKey, signal)
-        : fetchLeagueMatches(league, signal),
-    refetchInterval: useApiFootball ? false : 60_000,
+      executeWithFallback({
+        hasKey,
+        primary: () => fetchApiFootballMatches(league, season, apiKey, signal),
+        fallback: () => fetchLeagueMatches(league, signal),
+        isEmpty: (items) => items.length === 0,
+      }),
+    staleTime: hasKey ? 5 * 60_000 : 45_000,
+    refetchInterval: hasKey ? false : 60_000,
   });
 }
 
 export function useLeagueStandingsQuery(league: LeagueCode) {
-  const { useApiFootball, customProviderKey, season } = useActiveProviderConfig();
+  const { apiKey, season } = resolveApiFootballEnv();
+  const hasKey = apiKey.length > 0;
   return useQuery({
-    queryKey: ["football", "standings", league, useApiFootball ? "api-football" : "espn", season],
+    queryKey: ["football", "standings", league, hasKey ? `af-${season}` : "espn"],
     queryFn: ({ signal }) =>
-      useApiFootball
-        ? fetchApiFootballStandings(league, season, customProviderKey, signal)
-        : fetchLeagueStandings(league, signal),
+      executeWithFallback({
+        hasKey,
+        primary: () => fetchApiFootballStandings(league, season, apiKey, signal),
+        fallback: () => fetchLeagueStandings(league, signal),
+        isEmpty: (rows) => rows.length === 0,
+      }),
+    staleTime: hasKey ? 15 * 60_000 : 5 * 60_000,
   });
 }
 
 export function useLeagueClubsQuery(league: LeagueCode) {
-  const { useApiFootball, customProviderKey, season } = useActiveProviderConfig();
+  const { apiKey, season } = resolveApiFootballEnv();
+  const hasKey = apiKey.length > 0;
   return useQuery({
-    queryKey: ["football", "clubs", league, useApiFootball ? "api-football" : "espn", season],
+    queryKey: ["football", "clubs", league, hasKey ? `af-${season}` : "espn"],
     queryFn: ({ signal }) =>
-      useApiFootball
-        ? fetchApiFootballClubs(league, season, customProviderKey, signal)
-        : fetchLeagueClubs(league, signal),
+      executeWithFallback({
+        hasKey,
+        primary: () => fetchApiFootballClubs(league, season, apiKey, signal),
+        fallback: () => fetchLeagueClubs(league, signal),
+        isEmpty: (clubs) => clubs.length === 0,
+      }),
+    staleTime: 30 * 60_000,
   });
 }
 
@@ -61,17 +100,22 @@ export function useLeagueNewsQuery(league: LeagueCode) {
   return useQuery({
     queryKey: ["football", "news", league],
     queryFn: ({ signal }) => fetchLeagueNews(league, signal),
+    staleTime: 10 * 60_000,
   });
 }
 
 export function useMatchSummaryQuery(league: LeagueCode, eventId: string) {
-  const { useApiFootball, customProviderKey } = useActiveProviderConfig();
+  const { apiKey } = resolveApiFootballEnv();
+  const hasKey = apiKey.length > 0;
   return useQuery({
-    queryKey: ["football", "summary", league, eventId, useApiFootball ? "api-football" : "espn"],
+    queryKey: ["football", "summary", league, eventId, hasKey ? "af" : "espn"],
     queryFn: ({ signal }) =>
-      useApiFootball
-        ? fetchApiFootballMatchSummary(league, eventId, customProviderKey, signal)
-        : fetchMatchSummary(league, eventId, signal),
+      executeWithFallback({
+        hasKey,
+        primary: () => fetchApiFootballMatchSummary(league, eventId, apiKey, signal),
+        fallback: () => fetchMatchSummary(league, eventId, signal),
+      }),
+    staleTime: 10 * 60_000,
     enabled: eventId.trim().length > 0,
   });
 }

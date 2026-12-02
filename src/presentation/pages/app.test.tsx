@@ -1,4 +1,7 @@
-import { ApiSettingsModal } from "@/presentation/components/ApiSettingsModal";
+import {
+  executeWithFallback,
+  resetApiFootballFallbackState,
+} from "@/application/hooks/use-football";
 import { LeagueSwitcherBar } from "@/presentation/components/LeagueSwitcherBar";
 import { StandingsPage } from "@/presentation/pages/StandingsPage";
 import { useFootballStore } from "@/presentation/stores/football.store";
@@ -65,13 +68,13 @@ function wrap(ui: React.ReactNode) {
   );
 }
 
-describe("footballapp-web UI components", () => {
+describe("footballapp-web UI components & auto-fallback", () => {
   beforeEach(() => {
+    resetApiFootballFallbackState();
     useFootballStore.setState({
       activeLeague: "eng.1",
       favoriteClubs: [],
       theme: "dark",
-      customProviderKey: "",
     });
   });
 
@@ -96,11 +99,31 @@ describe("footballapp-web UI components", () => {
     expect(screen.getByText("Liverpool")).toBeInTheDocument();
   });
 
-  it("clears custom key and reverts data source back to ESPN in ApiSettingsModal", () => {
-    useFootballStore.setState({ customProviderKey: "test-key", dataSource: "api-football" });
-    wrap(<ApiSettingsModal open={true} onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: /Clear Key/i }));
-    expect(useFootballStore.getState().customProviderKey).toBe("");
-    expect(useFootballStore.getState().dataSource).toBe("espn");
+  it("uses primary API-Football result when healthy and falls back silently to ESPN on error", async () => {
+    const primaryHealthy = await executeWithFallback({
+      hasKey: true,
+      primary: async () => "api-football-ok",
+      fallback: async () => "espn-ok",
+    });
+    expect(primaryHealthy).toBe("api-football-ok");
+
+    const fallbackAfterQuota = await executeWithFallback({
+      hasKey: true,
+      primary: async () => {
+        throw new Error("requests quota reached");
+      },
+      fallback: async () => "espn-fallback",
+    });
+    expect(fallbackAfterQuota).toBe("espn-fallback");
+
+    // Subsequent call during cooldown skips primary directly
+    const primarySpy = vi.fn(async () => "api-football-ok");
+    const duringCooldown = await executeWithFallback({
+      hasKey: true,
+      primary: primarySpy,
+      fallback: async () => "espn-cooldown",
+    });
+    expect(duringCooldown).toBe("espn-cooldown");
+    expect(primarySpy).not.toHaveBeenCalled();
   });
 });

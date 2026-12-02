@@ -7,7 +7,6 @@ describe("useFootballStore persistence", () => {
       activeLeague: "eng.1",
       favoriteClubs: [],
       theme: "dark",
-      customProviderKey: "",
     });
   });
 

@@ -7,30 +7,46 @@
   --fb-bg: #0a0f14;
   --fb-surface: #111822;
   --fb-elevated: #182230;
-  --fb-border: #1e293b;
+  --fb-border: rgba(255, 255, 255, 0.085);
+  --fb-border-strong: rgba(255, 255, 255, 0.16);
   --fb-ink: #f8fafc;
   --fb-muted: #94a3b8;
   --fb-emerald: #10b981;
   --fb-emerald-hover: #059669;
   --fb-emerald-fg: #03150e;
   --fb-live: #ef4444;
+
+  --fluent-acrylic: rgba(10, 15, 20, 0.8);
+  --fluent-specular: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --fluent-card-shadow: 0 3px 10px rgba(0, 0, 0, 0.32), 0 0 1px rgba(255, 255, 255, 0.08);
+  --fluent-card-shadow-hover: 0 12px 26px -10px rgba(0, 0, 0, 0.52), 0 0 0 1px
+    rgba(16, 185, 129, 0.25);
 }
 
 [data-theme="light"] {
-  --fb-bg: #f8fafc;
+  --fb-bg: #f3f5f8;
   --fb-surface: #ffffff;
-  --fb-elevated: #f1f5f9;
-  --fb-border: #e2e8f0;
+  --fb-elevated: #eef2f6;
+  --fb-border: rgba(15, 23, 42, 0.09);
+  --fb-border-strong: rgba(15, 23, 42, 0.17);
   --fb-ink: #0f172a;
   --fb-muted: #475569;
   --fb-emerald: #059669;
   --fb-emerald-hover: #047857;
   --fb-emerald-fg: #ffffff;
   --fb-live: #dc2626;
+
+  --fluent-acrylic: rgba(255, 255, 255, 0.82);
+  --fluent-specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --fluent-card-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), 0 0 1px rgba(15, 23, 42, 0.08);
+  --fluent-card-shadow-hover: 0 10px 24px -8px rgba(15, 23, 42, 0.12), 0 0 0 1px
+    rgba(5, 150, 105, 0.22);
 }
 
 * {
   box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--fb-border-strong) transparent;
 }
 
 html,
@@ -40,7 +56,7 @@ body {
   min-height: 100dvh;
   background-color: var(--fb-bg);
   color: var(--fb-ink);
-  font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans Variable", "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -48,6 +64,36 @@ body {
 .font-mono-num {
   font-family: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
+}
+
+.fluent-acrylic {
+  background-color: var(--fluent-acrylic);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+}
+
+.fluent-card {
+  background-color: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  box-shadow: var(--fluent-specular), var(--fluent-card-shadow);
+  transition: box-shadow 180ms cubic-bezier(0.1, 0.9, 0.2, 1), border-color 180ms ease, transform
+    180ms cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.fluent-card:hover {
+  border-color: var(--fb-border-strong);
+  box-shadow: var(--fluent-specular), var(--fluent-card-shadow-hover);
+}
+
+.fluent-control {
+  background-color: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.fluent-control:focus-visible {
+  outline: 2px solid var(--fb-emerald);
+  outline-offset: 1px;
 }
 
 dialog {

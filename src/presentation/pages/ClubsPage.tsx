@@ -11,7 +11,7 @@ export function ClubsPage() {
   const clubsQuery = useLeagueClubsQuery(activeLeague);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="border-b border-[var(--fb-border)] pb-4">
         <h1 className="text-2xl font-extrabold tracking-tight">Clubs &amp; Followed Teams</h1>
         <p className="mt-0.5 text-xs text-[var(--fb-muted)]">
@@ -20,7 +20,7 @@ export function ClubsPage() {
       </div>
 
       {favoriteClubs.length > 0 && (
-        <section className="space-y-2.5 rounded-2xl border border-[var(--fb-emerald)]/35 bg-[var(--fb-emerald)]/8 p-4">
+        <section className="space-y-2.5 rounded-xl border border-[var(--fb-emerald)]/35 bg-[var(--fb-emerald)]/8 p-4">
           <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--fb-emerald)]">
             Pinned Favorite Clubs ({favoriteClubs.length})
           </h2>
@@ -30,7 +30,7 @@ export function ClubsPage() {
                 key={club.id}
                 type="button"
                 onClick={() => toggleFavoriteClub(club)}
-                className="flex items-center gap-2 rounded-xl border border-[var(--fb-border)] bg-[var(--fb-surface)] px-3 py-1.5 text-xs font-semibold"
+                className="fluent-control flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold"
               >
                 {club.logoUrl && (
                   <img src={club.logoUrl} alt={club.name} className="h-4 w-4 object-contain" />
@@ -46,23 +46,23 @@ export function ClubsPage() {
       <LeagueSwitcherBar />
 
       {clubsQuery.isLoading ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {["c1", "c2", "c3", "c4", "c5"].map((k) => (
             <div
               key={k}
-              className="h-28 animate-pulse rounded-2xl border border-[var(--fb-border)] bg-[var(--fb-surface)]"
+              className="h-28 animate-pulse rounded-xl border border-[var(--fb-border)] bg-[var(--fb-surface)]"
             />
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {(clubsQuery.data ?? []).map((club) => {
             const isFav = favoriteClubs.some((c) => c.id === club.id);
             return (
               <m.div
                 key={club.id}
                 whileHover={{ y: -3 }}
-                className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-[var(--fb-border)] bg-[var(--fb-surface)] p-4 text-center"
+                className="fluent-card flex flex-col items-center justify-between gap-3 rounded-xl p-4 text-center"
               >
                 {club.logoUrl && (
                   <img
@@ -81,7 +81,7 @@ export function ClubsPage() {
                 <button
                   type="button"
                   onClick={() => toggleFavoriteClub(club)}
-                  className={`flex h-8 w-full items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold transition-transform active:scale-[0.98] ${
+                  className={`flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border text-xs font-semibold transition-transform active:scale-[0.98] ${
                     isFav
                       ? "border-[var(--fb-emerald)] bg-[var(--fb-emerald)] text-[var(--fb-emerald-fg)]"
                       : "border-[var(--fb-border)] bg-[var(--fb-elevated)] text-[var(--fb-ink)]"

@@ -21,17 +21,17 @@ export function LeagueSwitcherBar() {
             role="tab"
             aria-selected={active}
             onClick={() => setActiveLeague(lg.code)}
-            className={`relative shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
+            className={`relative shrink-0 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors ${
               active
                 ? "text-[var(--fb-emerald-fg)]"
-                : "border border-[var(--fb-border)] bg-[var(--fb-surface)] text-[var(--fb-muted)] hover:text-[var(--fb-ink)]"
+                : "fluent-control text-[var(--fb-muted)] hover:text-[var(--fb-ink)]"
             }`}
           >
             {active && (
               <m.span
                 layoutId="fb-league-pill"
                 transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                className="absolute inset-0 rounded-full bg-[var(--fb-emerald)]"
+                className="absolute inset-0 rounded-lg bg-[var(--fb-emerald)]"
               />
             )}
             <span className="relative z-10">{lg.shortName}</span>

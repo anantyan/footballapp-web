@@ -36,6 +36,8 @@ jobs:
       - name: Run typecheck, lint, unit tests and production build
         env:
           VITE_BASE_PATH: /footballapp-web/
+          VITE_API_FOOTBALL_KEY: ${{ secrets.VITE_API_FOOTBALL_KEY }}
+          VITE_API_FOOTBALL_SEASON: ${{ vars.VITE_API_FOOTBALL_SEASON || '2024' }}
         run: |
           npm run typecheck
           npm run check

@@ -11,6 +11,13 @@ import type {
 
 const API_FOOTBALL_BASE = "https://v3.football.api-sports.io";
 
+export function resolveApiFootballEnv(): { apiKey: string; season: number } {
+  const apiKey = (import.meta.env.VITE_API_FOOTBALL_KEY ?? "").trim();
+  const parsed = Number.parseInt((import.meta.env.VITE_API_FOOTBALL_SEASON ?? "2024").trim(), 10);
+  const season = Number.isFinite(parsed) && parsed >= 2010 && parsed <= 2030 ? parsed : 2024;
+  return { apiKey, season };
+}
+
 export const API_FOOTBALL_LEAGUE_IDS: Record<LeagueCode, number> = {
   "eng.1": 39,
   "esp.1": 140,

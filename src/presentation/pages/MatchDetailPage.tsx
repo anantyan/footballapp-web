@@ -38,12 +38,12 @@ export function MatchDetailPage() {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24 }}
-      className="space-y-7"
+      className="space-y-8"
     >
       <div>
         <Link
           to="/"
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--fb-border)] bg-[var(--fb-surface)] px-3.5 text-xs font-semibold text-[var(--fb-muted)] hover:text-[var(--fb-ink)]"
+          className="fluent-control inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold text-[var(--fb-muted)] hover:text-[var(--fb-ink)]"
         >
           <ArrowLeft size={14} />
           <span>Back to Matches</span>
@@ -51,9 +51,9 @@ export function MatchDetailPage() {
       </div>
 
       {/* Match Header Scoreboard */}
-      <section className="rounded-3xl border border-[var(--fb-border)] bg-[var(--fb-surface)] p-6">
+      <section className="fluent-card rounded-xl p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--fb-muted)]">
-          <span className="font-mono-num rounded-full bg-[var(--fb-elevated)] px-3 py-1 font-bold text-[var(--fb-emerald)]">
+          <span className="font-mono-num rounded-md bg-[var(--fb-elevated)] px-2.5 py-1 font-bold text-[var(--fb-emerald)]">
             {match.statusDetail}
           </span>
           {match.venue && (
@@ -79,7 +79,7 @@ export function MatchDetailPage() {
             <h1 className="text-sm font-extrabold sm:text-lg">{match.home.name}</h1>
           </div>
 
-          <div className="font-mono-num flex items-center gap-3 rounded-2xl border border-[var(--fb-border)] bg-[var(--fb-elevated)] px-5 py-3 text-3xl font-black sm:text-4xl">
+          <div className="font-mono-num flex items-center gap-3 rounded-xl border border-[var(--fb-border)] bg-[var(--fb-elevated)] px-5 py-3 text-3xl font-black sm:text-4xl">
             <span>{match.home.score}</span>
             <span className="text-[var(--fb-muted)]">:</span>
             <span>{match.away.score}</span>
@@ -100,7 +100,7 @@ export function MatchDetailPage() {
 
       {/* Stats + Key Events */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="rounded-3xl border border-[var(--fb-border)] bg-[var(--fb-surface)] p-5 sm:p-6">
+        <section className="fluent-card rounded-xl p-5 sm:p-6">
           <h2 className="mb-4 border-b border-[var(--fb-border)] pb-3 text-sm font-bold">
             Team Statistics
           </h2>
@@ -131,7 +131,7 @@ export function MatchDetailPage() {
           )}
         </section>
 
-        <section className="rounded-3xl border border-[var(--fb-border)] bg-[var(--fb-surface)] p-5 sm:p-6">
+        <section className="fluent-card rounded-xl p-5 sm:p-6">
           <h2 className="mb-4 flex items-center gap-2 border-b border-[var(--fb-border)] pb-3 text-sm font-bold">
             <SoccerBall size={16} className="text-[var(--fb-emerald)]" />
             <span>Key Match Events</span>
@@ -143,7 +143,7 @@ export function MatchDetailPage() {
               {match.events.map((ev, i) => (
                 <li
                   key={`${ev.clock}-${i}-${ev.typeText}`}
-                  className={`flex items-start gap-3 rounded-xl border p-2.5 ${
+                  className={`flex items-start gap-3 rounded-lg border p-2.5 ${
                     ev.scoringPlay
                       ? "border-[var(--fb-emerald)]/40 bg-[var(--fb-emerald)]/10"
                       : "border-[var(--fb-border)] bg-[var(--fb-bg)]"
@@ -167,10 +167,7 @@ export function MatchDetailPage() {
       {match.rosters.length > 0 && (
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {match.rosters.map((team) => (
-            <div
-              key={team.teamName}
-              className="rounded-3xl border border-[var(--fb-border)] bg-[var(--fb-surface)] p-5"
-            >
+            <div key={team.teamName} className="fluent-card rounded-xl p-5 sm:p-6">
               <h2 className="mb-3 flex items-center gap-2 border-b border-[var(--fb-border)] pb-2.5 text-sm font-bold">
                 <Users size={15} className="text-[var(--fb-emerald)]" />
                 <span>{team.teamName} Squad</span>

@@ -25,14 +25,14 @@ export function StandingsPage() {
   }, [standingsQuery.data, search]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--fb-border)] pb-4">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight">
             {leagueInfo?.name ?? "League"} Standings
           </h1>
           <p className="mt-0.5 text-xs text-[var(--fb-muted)]">
-            Klasemen resmi musim aktif · klik bintang untuk mengikuti klub favorit.
+            Klasemen resmi · klik bintang untuk mengikuti klub favorit.
           </p>
         </div>
 
@@ -47,33 +47,33 @@ export function StandingsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter club name..."
-            className="h-9 w-full rounded-xl border border-[var(--fb-border)] bg-[var(--fb-surface)] pr-3 pl-8 text-xs text-[var(--fb-ink)] placeholder:text-[var(--fb-muted)]/60 focus:border-[var(--fb-emerald)] focus:outline-none"
+            className="fluent-control h-9 w-full rounded-lg pr-3 pl-8 text-xs text-[var(--fb-ink)] placeholder:text-[var(--fb-muted)]/60 focus:border-[var(--fb-emerald)] focus:outline-none"
           />
         </div>
       </div>
 
       <LeagueSwitcherBar />
 
-      <div className="overflow-x-auto rounded-2xl border border-[var(--fb-border)] bg-[var(--fb-surface)]">
+      <div className="fluent-card overflow-x-auto rounded-xl">
         {standingsQuery.isLoading ? (
           <div className="space-y-2 p-4">
             {SKELETON_ROWS.map((k) => (
-              <div key={k} className="h-10 animate-pulse rounded-xl bg-[var(--fb-elevated)]" />
+              <div key={k} className="h-10 animate-pulse rounded-lg bg-[var(--fb-elevated)]" />
             ))}
           </div>
         ) : (
           <table className="w-full min-w-[640px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-[var(--fb-border)] bg-[var(--fb-elevated)] text-[11px] font-bold uppercase tracking-wider text-[var(--fb-muted)]">
-                <th className="w-12 px-3 py-3 text-center">#</th>
-                <th className="px-3 py-3">Club</th>
+                <th className="w-12 px-3.5 py-3 text-center">#</th>
+                <th className="px-3.5 py-3">Club</th>
                 <th className="w-12 px-2 py-3 text-right">MP</th>
                 <th className="w-12 px-2 py-3 text-right">W</th>
                 <th className="w-12 px-2 py-3 text-right">D</th>
                 <th className="w-12 px-2 py-3 text-right">L</th>
                 <th className="hidden w-16 px-2 py-3 text-right sm:table-cell">GF:GA</th>
                 <th className="w-14 px-2 py-3 text-right">GD</th>
-                <th className="w-16 px-3 py-3 text-right">PTS</th>
+                <th className="w-16 px-3.5 py-3 text-right">PTS</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--fb-border)]">
