@@ -260,7 +260,7 @@ export function MatchesPage() {
             ))}
           </select>
 
-          <div className="fluent-control inline-flex min-h-[44px] items-center rounded-lg p-1 text-sm lg:min-h-0 lg:p-0.5 lg:text-xs">
+          <div className="fluent-control inline-flex items-center rounded-lg p-0.5 text-sm lg:text-xs">
             {(
               [
                 { id: "all", label: "All" },
@@ -273,7 +273,7 @@ export function MatchesPage() {
                 key={pill.id}
                 type="button"
                 onClick={() => setStatusFilter(pill.id)}
-                className={`flex h-9 items-center rounded-md px-3 font-semibold lg:h-7 lg:px-2.5 ${
+                className={`fluent-touch flex h-11 items-center rounded-md px-3 font-semibold lg:h-7 lg:px-2.5 ${
                   statusFilter === pill.id
                     ? "bg-[var(--fb-emerald)] text-[var(--fb-emerald-fg)]"
                     : "text-[var(--fb-muted)] hover:text-[var(--fb-ink)]"
