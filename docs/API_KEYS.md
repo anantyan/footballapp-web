@@ -2,13 +2,12 @@
 
 Aplikasi ini menggunakan **dual-provider otomatis** tanpa tombol atau modal API di UI:
 
-1. **Primary (`VITE_API_FOOTBALL_KEY`)**: jika secret/env key API-Football v3 (`api-sports.io`) diset saat build, aplikasi otomatis memakainya (default musim `2024`, dapat diubah via `VITE_API_FOOTBALL_SEASON`).
-2. **Automatic Fallback (`ESPN Live`)**: jika key belum diset, kuota Free Plan (100 request/hari) habis, atau terjadi error autentikasi, aplikasi otomatis beralih mulus ke feed ESPN Live (`site.web.api.espn.com`) tanpa error di layar.
-3. **Berita (`News`)**: selalu diambil dari ESPN Live (API-Football tidak menyediakan feed berita).
+1. **Primary (`ESPN Web API` — `site.web.api.espn.com`)**: aktif langsung untuk seluruh musim **`2021/22` hingga `2026/27 (Live)`** tanpa batas kuota harian — menyediakan jadwal bulanan, klasemen realtime, klub, match center, dan berita Eropa.
+2. **Automatic Backup (`VITE_API_FOOTBALL_KEY`)**: apabila secret/env key API-Football v3 (`api-sports.io`) diset saat build, aplikasi menyimpannya sebagai backup otomatis untuk musim `2022–2024` dan Match Detail apabila feed utama gagal.
 
 ---
 
-## 1. Mengganti Key via GitHub Actions Secrets (Produksi / GitHub Pages)
+## 1. Mengganti Key Backup via GitHub Actions Secrets (Produksi / GitHub Pages)
 
 Saat Anda merotasi key API-Football dalam 7 hari ke depan:
 
@@ -17,8 +16,7 @@ Saat Anda merotasi key API-Football dalam 7 hari ke depan:
 2. Masuk ke **Settings** → **Secrets and variables** → **Actions**.
 3. Klik ikon edit pada secret **`VITE_API_FOOTBALL_KEY`** (atau **New repository secret**).
 4. Tempelkan API key baru Anda dari dashboard API-Sports, lalu klik **Update secret**.
-5. *(Opsional)* Jika akun Anda memakai plan berbayar dan ingin mengganti musim (misal `2025` atau `2026`), buat Repository **Variable** (`Variables` tab) bernama `VITE_API_FOOTBALL_SEASON`.
-6. Buka tab **Actions** → pilih **CI & Deploy GitHub Pages** → klik **Run workflow** (`main`) untuk build ulang GitHub Pages.
+5. Buka tab **Actions** → pilih **CI & Deploy GitHub Pages** → klik **Run workflow** (`main`) untuk build ulang GitHub Pages.
 
 ### B. Melalui GitHub CLI (`gh`)
 ```bash
@@ -34,6 +32,6 @@ File `.env.local` otomatis diabaikan oleh `.gitignore`:
 
 ```bash
 cp .env.example .env.local
-# Edit VITE_API_FOOTBALL_KEY dan VITE_API_FOOTBALL_SEASON di .env.local
+# Edit VITE_API_FOOTBALL_KEY di .env.local jika ingin mengaktifkan key backup lokal
 npm run dev
 ```

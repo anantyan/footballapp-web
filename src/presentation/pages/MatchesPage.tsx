@@ -1,9 +1,17 @@
 import { useLeagueMatchesQuery } from "@/application/hooks/use-football";
-import { EUROPEAN_LEAGUES, type MatchItem } from "@/domain/entities/football.entity";
+import {
+  AVAILABLE_SEASONS,
+  CURRENT_SEASON_YEAR,
+  EUROPEAN_LEAGUES,
+  type MatchItem,
+  getSeasonMonths,
+} from "@/domain/entities/football.entity";
 import { LeagueSwitcherBar } from "@/presentation/components/LeagueSwitcherBar";
+import { FormBadges, SeasonPicker } from "@/presentation/components/SeasonPicker";
 import { useFootballStore } from "@/presentation/stores/football.store";
 import {
   ArrowRight,
+  ArrowsClockwise,
   Broadcast,
   MagnifyingGlass,
   MapPin,
@@ -32,6 +40,18 @@ function formatLocalKickoff(iso: string): string {
   }
 }
 
+function formatUpdatedClock(ms: number): string {
+  if (!ms) return "";
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(ms));
+  } catch {
+    return "";
+  }
+}
+
 function MatchBroadcastCard({ match, index }: { match: MatchItem; index: number }) {
   const isLive = match.state === "in";
   return (
@@ -39,23 +59,23 @@ function MatchBroadcastCard({ match, index }: { match: MatchItem; index: number 
       layout
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, delay: Math.min(index * 0.03, 0.22) }}
+      transition={{ duration: 0.22, delay: Math.min(index * 0.025, 0.2) }}
       whileHover={{ y: -2 }}
     >
       <Link
         to="/match/$league/$eventId"
         params={{ league: match.league, eventId: match.id }}
-        className="fluent-card group flex flex-col gap-3 rounded-xl p-4"
+        className="fluent-card group flex flex-col gap-3 rounded-xl p-4 lg:gap-2.5 lg:p-3.5"
       >
-        <div className="flex items-center justify-between gap-2 text-[11px]">
+        <div className="flex items-center justify-between gap-2 text-xs lg:text-[11px]">
           <div className="flex items-center gap-2">
             {isLive ? (
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--fb-live)]/15 px-2.5 py-0.5 font-bold text-[var(--fb-live)]">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--fb-live)]/15 px-2 py-0.5 font-bold text-[var(--fb-live)]">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--fb-live)]" />
                 <span>LIVE · {match.statusDetail}</span>
               </span>
             ) : (
-              <span className="font-mono-num rounded-md bg-[var(--fb-elevated)] px-2.5 py-0.5 font-semibold text-[var(--fb-muted)]">
+              <span className="font-mono-num rounded-md bg-[var(--fb-elevated)] px-2 py-0.5 font-semibold text-[var(--fb-muted)]">
                 {match.state === "post" ? match.statusDetail : formatLocalKickoff(match.dateIso)}
               </span>
             )}
@@ -67,35 +87,31 @@ function MatchBroadcastCard({ match, index }: { match: MatchItem; index: number 
         </div>
 
         {/* Scoreboard Row */}
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2.5">
           {/* Home Team */}
-          <div className="flex min-w-0 items-center justify-end gap-2.5 text-right">
-            <div className="min-w-0">
+          <div className="flex min-w-0 items-center justify-end gap-2 text-right">
+            <div className="min-w-0 space-y-0.5">
               <p
-                className={`truncate text-sm font-bold ${
+                className={`truncate text-sm font-bold lg:text-[13px] ${
                   match.home.winner ? "text-[var(--fb-emerald)]" : "text-[var(--fb-ink)]"
                 }`}
               >
                 {match.home.shortName}
               </p>
-              {match.home.form && (
-                <p className="font-mono-num hidden text-[10px] tracking-wider text-[var(--fb-muted)] sm:block">
-                  {match.home.form}
-                </p>
-              )}
+              {match.home.form && <FormBadges form={match.home.form} />}
             </div>
             {match.home.logoUrl && (
               <img
                 src={match.home.logoUrl}
                 alt={match.home.name}
                 loading="lazy"
-                className="h-8 w-8 shrink-0 object-contain"
+                className="h-8 w-8 shrink-0 object-contain lg:h-7 lg:w-7"
               />
             )}
           </div>
 
           {/* Center Score Pill */}
-          <div className="font-mono-num flex min-w-[74px] items-center justify-center gap-1.5 rounded-lg border border-[var(--fb-border)] bg-[var(--fb-elevated)] px-3 py-1.5 text-base font-extrabold tracking-tight">
+          <div className="font-mono-num flex min-w-[68px] items-center justify-center gap-1 rounded-lg border border-[var(--fb-border)] bg-[var(--fb-elevated)] px-2.5 py-1.5 text-base font-extrabold tracking-tight lg:min-w-[60px] lg:py-1 lg:text-sm">
             {match.state === "pre" ? (
               <span className="text-xs font-bold text-[var(--fb-muted)]">VS</span>
             ) : (
@@ -108,28 +124,24 @@ function MatchBroadcastCard({ match, index }: { match: MatchItem; index: number 
           </div>
 
           {/* Away Team */}
-          <div className="flex min-w-0 items-center justify-start gap-2.5 text-left">
+          <div className="flex min-w-0 items-center justify-start gap-2 text-left">
             {match.away.logoUrl && (
               <img
                 src={match.away.logoUrl}
                 alt={match.away.name}
                 loading="lazy"
-                className="h-8 w-8 shrink-0 object-contain"
+                className="h-8 w-8 shrink-0 object-contain lg:h-7 lg:w-7"
               />
             )}
-            <div className="min-w-0">
+            <div className="min-w-0 space-y-0.5">
               <p
-                className={`truncate text-sm font-bold ${
+                className={`truncate text-sm font-bold lg:text-[13px] ${
                   match.away.winner ? "text-[var(--fb-emerald)]" : "text-[var(--fb-ink)]"
                 }`}
               >
                 {match.away.shortName}
               </p>
-              {match.away.form && (
-                <p className="font-mono-num hidden text-[10px] tracking-wider text-[var(--fb-muted)] sm:block">
-                  {match.away.form}
-                </p>
-              )}
+              {match.away.form && <FormBadges form={match.away.form} />}
             </div>
           </div>
         </div>
@@ -147,53 +159,108 @@ function MatchBroadcastCard({ match, index }: { match: MatchItem; index: number 
 
 export function MatchesPage() {
   const activeLeague = useFootballStore((s) => s.activeLeague);
+  const activeSeason = useFootballStore((s) => s.activeSeason);
+  const activeMonth = useFootballStore((s) => s.activeMonth);
+  const setActiveMonth = useFootballStore((s) => s.setActiveMonth);
   const favoriteClubs = useFootballStore((s) => s.favoriteClubs);
-  const matchesQuery = useLeagueMatchesQuery(activeLeague);
+
+  const matchesQuery = useLeagueMatchesQuery(activeLeague, activeSeason, activeMonth);
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [search, setSearch] = useState("");
   const [followedOnly, setFollowedOnly] = useState(false);
 
   const leagueInfo = EUROPEAN_LEAGUES.find((l) => l.code === activeLeague);
+  const seasonMeta = AVAILABLE_SEASONS.find((s) => s.year === activeSeason);
+  const monthOptions = useMemo(() => getSeasonMonths(activeSeason), [activeSeason]);
   const favoriteIds = useMemo(() => new Set(favoriteClubs.map((c) => c.id)), [favoriteClubs]);
+  const updatedTime = formatUpdatedClock(matchesQuery.dataUpdatedAt);
+  const isCurrentSeason = activeSeason === CURRENT_SEASON_YEAR;
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return (matchesQuery.data ?? []).filter((m) => {
-      if (statusFilter !== "all" && m.state !== statusFilter) return false;
-      if (followedOnly && !favoriteIds.has(m.home.id) && !favoriteIds.has(m.away.id)) return false;
+    return (matchesQuery.data ?? []).filter((item) => {
+      if (statusFilter !== "all" && item.state !== statusFilter) return false;
+      if (followedOnly && !favoriteIds.has(item.home.id) && !favoriteIds.has(item.away.id)) {
+        return false;
+      }
       if (!q) return true;
       return (
-        m.home.name.toLowerCase().includes(q) ||
-        m.away.name.toLowerCase().includes(q) ||
-        (m.venue?.toLowerCase().includes(q) ?? false)
+        item.home.name.toLowerCase().includes(q) ||
+        item.away.name.toLowerCase().includes(q) ||
+        (item.venue?.toLowerCase().includes(q) ?? false)
       );
     });
   }, [matchesQuery.data, statusFilter, followedOnly, favoriteIds, search]);
 
   return (
-    <div className="space-y-8">
-      <section className="fluent-card flex flex-wrap items-center justify-between gap-4 rounded-xl p-5 sm:p-6">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 rounded-md bg-[var(--fb-emerald)]/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--fb-emerald)]">
-            <Broadcast size={13} weight="fill" />
-            <span>Matchday Live Hub</span>
+    <div className="space-y-6 lg:space-y-5">
+      <section className="fluent-card flex flex-col gap-4 rounded-xl p-5 lg:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--fb-emerald)]/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--fb-emerald)]">
+                <Broadcast size={13} weight="fill" />
+                <span>
+                  {isCurrentSeason
+                    ? `${seasonMeta?.label ?? "2026/27 · Live"}`
+                    : `Archive · ${seasonMeta?.label ?? activeSeason}`}
+                </span>
+              </span>
+              {updatedTime && (
+                <span className="font-mono-num text-[11px] text-[var(--fb-muted)]">
+                  Updated {updatedTime}
+                </span>
+              )}
+            </div>
+            <h1 className="text-2xl font-extrabold tracking-tight lg:text-2xl">
+              {leagueInfo?.name ?? "Matches"}
+            </h1>
+            <p className="text-[13px] text-[var(--fb-muted)] lg:text-xs">
+              Skor realtime, statistik tim, &amp; arsip jadwal musim 2021/22–2026/27.
+            </p>
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            {leagueInfo?.name ?? "Matches"}
-          </h1>
-          <p className="text-xs text-[var(--fb-muted)]">
-            Skor realtime, statistik tim, timeline gol &amp; klasemen Eropa.
-          </p>
+
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <div className="flex-1 sm:flex-initial">
+              <SeasonPicker />
+            </div>
+            <button
+              type="button"
+              onClick={() => void matchesQuery.refetch()}
+              disabled={matchesQuery.isFetching}
+              aria-label="Refresh matches"
+              className="fluent-control fluent-touch flex h-11 items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold text-[var(--fb-ink)] hover:border-[var(--fb-emerald)]/50 disabled:opacity-60 lg:h-8 lg:px-3 lg:text-xs"
+            >
+              <ArrowsClockwise
+                size={14}
+                className={matchesQuery.isFetching ? "animate-spin text-[var(--fb-emerald)]" : ""}
+              />
+              <span>Refresh</span>
+            </button>
+          </div>
         </div>
 
         <LeagueSwitcherBar />
       </section>
 
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="fluent-control inline-flex rounded-lg p-0.5 text-xs">
+          <select
+            aria-label="Select match month"
+            value={activeMonth}
+            onChange={(e) => setActiveMonth(e.target.value)}
+            className="fluent-control fluent-input w-full rounded-lg px-3 font-semibold text-[var(--fb-ink)] focus:border-[var(--fb-emerald)] focus:outline-none sm:w-auto"
+          >
+            {monthOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+
+          <div className="fluent-control inline-flex min-h-[44px] items-center rounded-lg p-1 text-sm lg:min-h-0 lg:p-0.5 lg:text-xs">
             {(
               [
                 { id: "all", label: "All" },
@@ -206,7 +273,7 @@ export function MatchesPage() {
                 key={pill.id}
                 type="button"
                 onClick={() => setStatusFilter(pill.id)}
-                className={`rounded-md px-3 py-1 font-semibold ${
+                className={`flex h-9 items-center rounded-md px-3 font-semibold lg:h-7 lg:px-2.5 ${
                   statusFilter === pill.id
                     ? "bg-[var(--fb-emerald)] text-[var(--fb-emerald-fg)]"
                     : "text-[var(--fb-muted)] hover:text-[var(--fb-ink)]"
@@ -220,18 +287,18 @@ export function MatchesPage() {
           <button
             type="button"
             onClick={() => setFollowedOnly((v) => !v)}
-            className={`flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold ${
+            className={`fluent-touch flex h-11 items-center gap-1.5 rounded-lg border px-3.5 text-sm font-semibold lg:h-8 lg:px-3 lg:text-xs ${
               followedOnly
                 ? "border-[var(--fb-emerald)] bg-[var(--fb-emerald)]/15 text-[var(--fb-emerald)]"
                 : "fluent-control text-[var(--fb-muted)]"
             }`}
           >
             <Star size={13} weight={followedOnly ? "fill" : "regular"} />
-            <span>Followed Clubs ({favoriteClubs.length})</span>
+            <span>Followed ({favoriteClubs.length})</span>
           </button>
         </div>
 
-        <div className="relative w-full sm:w-64">
+        <div className="relative w-full lg:w-64">
           <MagnifyingGlass
             size={14}
             className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[var(--fb-muted)]"
@@ -242,14 +309,14 @@ export function MatchesPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter club or stadium..."
-            className="fluent-control h-9 w-full rounded-lg pr-3 pl-8 text-xs text-[var(--fb-ink)] placeholder:text-[var(--fb-muted)]/60 focus:border-[var(--fb-emerald)] focus:outline-none"
+            className="fluent-control fluent-input w-full rounded-lg pr-3 pl-9 text-[var(--fb-ink)] placeholder:text-[var(--fb-muted)]/60 focus:border-[var(--fb-emerald)] focus:outline-none"
           />
         </div>
       </div>
 
       {/* Matches Grid */}
       {matchesQuery.isLoading ? (
-        <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-3.5 xl:grid-cols-3">
           {SKELETON_MATCHES.map((k) => (
             <div
               key={k}
@@ -266,11 +333,11 @@ export function MatchesPage() {
           <ShieldStar size={26} weight="duotone" className="text-[var(--fb-emerald)]" />
           <p className="mt-2 text-sm font-bold">Tidak ada pertandingan untuk filter saat ini.</p>
           <p className="mt-1 text-xs text-[var(--fb-muted)]">
-            Coba pilih liga lain di atas atau reset filter status/club favorit.
+            Coba pilih bulan/musim lain di atas atau reset filter status.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-3.5 xl:grid-cols-3">
           {filtered.map((match, idx) => (
             <MatchBroadcastCard key={match.id} match={match} index={idx} />
           ))}

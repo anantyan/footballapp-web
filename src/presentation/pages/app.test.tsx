@@ -2,7 +2,9 @@ import {
   executeWithFallback,
   resetApiFootballFallbackState,
 } from "@/application/hooks/use-football";
+import { CURRENT_SEASON_YEAR } from "@/domain/entities/football.entity";
 import { LeagueSwitcherBar } from "@/presentation/components/LeagueSwitcherBar";
+import { SeasonPicker } from "@/presentation/components/SeasonPicker";
 import { StandingsPage } from "@/presentation/pages/StandingsPage";
 import { useFootballStore } from "@/presentation/stores/football.store";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -53,6 +55,9 @@ vi.mock("@/application/hooks/use-football", async (importOriginal) => {
       ],
       isLoading: false,
       isError: false,
+      isFetching: false,
+      dataUpdatedAt: Date.now(),
+      refetch: vi.fn(),
     }),
   };
 });
@@ -68,11 +73,13 @@ function wrap(ui: React.ReactNode) {
   );
 }
 
-describe("footballapp-web UI components & auto-fallback", () => {
+describe("footballapp-web UI components, season picker & ESPN-first fallback", () => {
   beforeEach(() => {
     resetApiFootballFallbackState();
     useFootballStore.setState({
       activeLeague: "eng.1",
+      activeSeason: CURRENT_SEASON_YEAR,
+      activeMonth: "202612",
       favoriteClubs: [],
       theme: "dark",
     });
@@ -82,6 +89,16 @@ describe("footballapp-web UI components & auto-fallback", () => {
     wrap(<LeagueSwitcherBar />);
     fireEvent.click(screen.getByRole("tab", { name: "UCL" }));
     expect(useFootballStore.getState().activeLeague).toBe("uefa.champions");
+  });
+
+  it("switches seasons from 2026/27 down to historical years in SeasonPicker", () => {
+    wrap(<SeasonPicker />);
+    const select = screen.getByLabelText(/Select football season/i);
+    expect(select).toHaveValue("2026");
+
+    fireEvent.change(select, { target: { value: "2023" } });
+    expect(useFootballStore.getState().activeSeason).toBe(2023);
+    expect(useFootballStore.getState().activeMonth).toBe("202405");
   });
 
   it("renders Standings rows, filters clubs, and toggles favorite club stars", () => {
@@ -99,31 +116,21 @@ describe("footballapp-web UI components & auto-fallback", () => {
     expect(screen.getByText("Liverpool")).toBeInTheDocument();
   });
 
-  it("uses primary API-Football result when healthy and falls back silently to ESPN on error", async () => {
+  it("uses primary ESPN result when healthy and falls back to API-Football backup on error", async () => {
     const primaryHealthy = await executeWithFallback({
-      hasKey: true,
-      primary: async () => "api-football-ok",
-      fallback: async () => "espn-ok",
+      hasBackup: true,
+      primary: async () => "espn-live-ok",
+      backup: async () => "api-football-backup",
     });
-    expect(primaryHealthy).toBe("api-football-ok");
+    expect(primaryHealthy).toBe("espn-live-ok");
 
-    const fallbackAfterQuota = await executeWithFallback({
-      hasKey: true,
+    const backupAfterEspnError = await executeWithFallback({
+      hasBackup: true,
       primary: async () => {
-        throw new Error("requests quota reached");
+        throw new Error("espn timeout");
       },
-      fallback: async () => "espn-fallback",
+      backup: async () => "api-football-backup-used",
     });
-    expect(fallbackAfterQuota).toBe("espn-fallback");
-
-    // Subsequent call during cooldown skips primary directly
-    const primarySpy = vi.fn(async () => "api-football-ok");
-    const duringCooldown = await executeWithFallback({
-      hasKey: true,
-      primary: primarySpy,
-      fallback: async () => "espn-cooldown",
-    });
-    expect(duringCooldown).toBe("espn-cooldown");
-    expect(primarySpy).not.toHaveBeenCalled();
+    expect(backupAfterEspnError).toBe("api-football-backup-used");
   });
 });

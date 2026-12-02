@@ -96,6 +96,45 @@ body {
   outline-offset: 1px;
 }
 
+.fluent-safe-bottom {
+  height: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.fluent-touch {
+  min-height: 44px;
+}
+
+.fluent-input {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.fluent-tab {
+  min-height: 44px;
+  font-size: 14px;
+  padding-inline: 14px;
+}
+
+@media (min-width: 1024px) {
+  .fluent-touch {
+    min-height: 32px;
+  }
+
+  .fluent-input {
+    min-height: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+
+  .fluent-tab {
+    min-height: 32px;
+    height: 32px;
+    font-size: 12px;
+    padding-inline: 12px;
+  }
+}
+
 dialog {
   margin: 0;
 }

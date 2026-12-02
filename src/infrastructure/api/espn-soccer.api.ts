@@ -1,14 +1,16 @@
-import type {
-  ClubItem,
-  FootballNewsItem,
-  LeagueCode,
-  MatchItem,
-  MatchKeyEvent,
-  MatchStatComparison,
-  MatchState,
-  MatchSummaryDetail,
-  MatchTeamSide,
-  StandingRow,
+import {
+  CURRENT_SEASON_YEAR,
+  type ClubItem,
+  type FootballNewsItem,
+  type LeagueCode,
+  type MatchItem,
+  type MatchKeyEvent,
+  type MatchStatComparison,
+  type MatchState,
+  type MatchSummaryDetail,
+  type MatchTeamSide,
+  type StandingRow,
+  sortMatchesByLivePriority,
 } from "@/domain/entities/football.entity";
 
 const ESPN_SITE_API = "https://site.web.api.espn.com/apis";
@@ -96,13 +98,24 @@ export function mapScoreboardResponse(raw: RawScoreboardResp, league: LeagueCode
 
 export async function fetchLeagueMatches(
   league: LeagueCode,
+  monthYm?: string,
   signal?: AbortSignal,
 ): Promise<MatchItem[]> {
+  const cleanYm = monthYm?.trim();
+  const query = cleanYm ? `?dates=${encodeURIComponent(cleanYm)}` : "";
   const raw = await espnGet<RawScoreboardResp>(
-    `${ESPN_SITE_API}/site/v2/sports/soccer/${league}/scoreboard`,
+    `${ESPN_SITE_API}/site/v2/sports/soccer/${league}/scoreboard${query}`,
     signal,
   );
-  return mapScoreboardResponse(raw, league);
+  const mapped = sortMatchesByLivePriority(mapScoreboardResponse(raw, league));
+  if (mapped.length === 0 && cleanYm) {
+    const liveRaw = await espnGet<RawScoreboardResp>(
+      `${ESPN_SITE_API}/site/v2/sports/soccer/${league}/scoreboard`,
+      signal,
+    );
+    return sortMatchesByLivePriority(mapScoreboardResponse(liveRaw, league));
+  }
+  return mapped;
 }
 
 interface RawStandingEntry {
@@ -163,10 +176,11 @@ export function mapStandingsResponse(raw: RawStandingsResp): StandingRow[] {
 
 export async function fetchLeagueStandings(
   league: LeagueCode,
+  season: number = CURRENT_SEASON_YEAR,
   signal?: AbortSignal,
 ): Promise<StandingRow[]> {
   const raw = await espnGet<RawStandingsResp>(
-    `${ESPN_SITE_API}/v2/sports/soccer/${league}/standings`,
+    `${ESPN_SITE_API}/v2/sports/soccer/${league}/standings?season=${encodeURIComponent(String(season))}`,
     signal,
   );
   return mapStandingsResponse(raw);
@@ -188,9 +202,10 @@ export function mapStandingsToClubs(rows: StandingRow[]): ClubItem[] {
 
 export async function fetchLeagueClubs(
   league: LeagueCode,
+  season: number = CURRENT_SEASON_YEAR,
   signal?: AbortSignal,
 ): Promise<ClubItem[]> {
-  const rows = await fetchLeagueStandings(league, signal);
+  const rows = await fetchLeagueStandings(league, season, signal);
   return mapStandingsToClubs(rows);
 }
 

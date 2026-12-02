@@ -1,4 +1,9 @@
 import {
+  getDefaultMonthForSeason,
+  getSeasonMonths,
+  sortMatchesByLivePriority,
+} from "@/domain/entities/football.entity";
+import {
   mapScoreboardResponse,
   mapStandingsResponse,
   mapStandingsToClubs,
@@ -158,5 +163,22 @@ describe("ESPN Soccer API mappers", () => {
       logoUrl: "https://example.com/ars.png",
     });
     expect(clubs[1]?.name).toBe("Liverpool");
+  });
+
+  it("generates 10 European season months and prioritizes Live -> Upcoming -> Finished matches", () => {
+    const months2026 = getSeasonMonths(2026);
+    expect(months2026).toHaveLength(10);
+    expect(months2026[0]?.value).toBe("202608");
+    expect(months2026[9]?.value).toBe("202705");
+    expect(getDefaultMonthForSeason(2024)).toBe("202505");
+    expect(getDefaultMonthForSeason(2026, new Date("2026-12-02T12:00Z"))).toBe("202612");
+
+    const sorted = sortMatchesByLivePriority([
+      { id: "post", state: "post", dateIso: "2026-12-01T19:00Z" },
+      { id: "pre-late", state: "pre", dateIso: "2026-12-05T19:00Z" },
+      { id: "live", state: "in", dateIso: "2026-12-02T19:00Z" },
+      { id: "pre-early", state: "pre", dateIso: "2026-12-03T19:00Z" },
+    ]);
+    expect(sorted.map((s) => s.id)).toEqual(["live", "pre-early", "pre-late", "post"]);
   });
 });

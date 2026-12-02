@@ -38,12 +38,12 @@ export function MatchDetailPage() {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24 }}
-      className="space-y-8"
+      className="space-y-6 lg:space-y-5"
     >
       <div>
         <Link
           to="/"
-          className="fluent-control inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold text-[var(--fb-muted)] hover:text-[var(--fb-ink)]"
+          className="fluent-control fluent-touch inline-flex h-11 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold text-[var(--fb-muted)] hover:text-[var(--fb-ink)] lg:h-8 lg:px-3 lg:text-xs"
         >
           <ArrowLeft size={14} />
           <span>Back to Matches</span>
@@ -51,7 +51,7 @@ export function MatchDetailPage() {
       </div>
 
       {/* Match Header Scoreboard */}
-      <section className="fluent-card rounded-xl p-5 sm:p-6">
+      <section className="fluent-card rounded-xl p-5 lg:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--fb-muted)]">
           <span className="font-mono-num rounded-md bg-[var(--fb-elevated)] px-2.5 py-1 font-bold text-[var(--fb-emerald)]">
             {match.statusDetail}

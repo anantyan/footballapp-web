@@ -21,7 +21,7 @@ export function LeagueSwitcherBar() {
             role="tab"
             aria-selected={active}
             onClick={() => setActiveLeague(lg.code)}
-            className={`relative shrink-0 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors ${
+            className={`fluent-tab relative shrink-0 rounded-lg font-bold transition-colors ${
               active
                 ? "text-[var(--fb-emerald-fg)]"
                 : "fluent-control text-[var(--fb-muted)] hover:text-[var(--fb-ink)]"
