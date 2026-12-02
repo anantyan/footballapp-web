@@ -24,8 +24,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const theme = useFootballStore((s) => s.theme);
   const setTheme = useFootballStore((s) => s.setTheme);
+  const dataSource = useFootballStore((s) => s.dataSource);
+  const customProviderKey = useFootballStore((s) => s.customProviderKey);
   const favoriteCount = useFootballStore((s) => s.favoriteClubs.length);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const usingApiFootball = dataSource === "api-football" && customProviderKey.trim().length > 0;
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -91,7 +94,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                   className="flex h-9 items-center gap-1.5 rounded-xl border border-[var(--fb-border)] bg-[var(--fb-elevated)] px-3 text-xs font-semibold text-[var(--fb-ink)] transition-transform active:scale-[0.98]"
                 >
                   <Key size={14} className="text-[var(--fb-emerald)]" />
-                  <span className="hidden sm:inline">API Source</span>
+                  <span className="hidden sm:inline">
+                    {usingApiFootball ? "API-Football v3" : "API Source"}
+                  </span>
                 </button>
               </div>
             </div>

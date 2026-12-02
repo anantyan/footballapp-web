@@ -96,12 +96,11 @@ describe("footballapp-web UI components", () => {
     expect(screen.getByText("Liverpool")).toBeInTheDocument();
   });
 
-  it("saves optional custom provider API key in ApiSettingsModal", () => {
+  it("clears custom key and reverts data source back to ESPN in ApiSettingsModal", () => {
+    useFootballStore.setState({ customProviderKey: "test-key", dataSource: "api-football" });
     wrap(<ApiSettingsModal open={true} onClose={vi.fn()} />);
-    fireEvent.change(screen.getByLabelText(/Optional Custom Provider API Key/i), {
-      target: { value: "custom-fd-token" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: /Save Key/i }));
-    expect(useFootballStore.getState().customProviderKey).toBe("custom-fd-token");
+    fireEvent.click(screen.getByRole("button", { name: /Clear Key/i }));
+    expect(useFootballStore.getState().customProviderKey).toBe("");
+    expect(useFootballStore.getState().dataSource).toBe("espn");
   });
 });
