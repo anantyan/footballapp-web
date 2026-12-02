@@ -1,4 +1,8 @@
-import { mapScoreboardResponse, mapStandingsResponse } from "@/infrastructure/api/espn-soccer.api";
+import {
+  mapScoreboardResponse,
+  mapStandingsResponse,
+  mapStandingsToClubs,
+} from "@/infrastructure/api/espn-soccer.api";
 import { describe, expect, it } from "vitest";
 
 describe("ESPN Soccer API mappers", () => {
@@ -104,5 +108,55 @@ describe("ESPN Soccer API mappers", () => {
     expect(rows[0]?.points).toBe(29);
     expect(rows[0]?.goalDiff).toBe("+10");
     expect(rows[1]?.teamName).toBe("Liverpool");
+  });
+
+  it("derives alphabetically sorted clubs from standings rows", () => {
+    const clubs = mapStandingsToClubs([
+      {
+        rank: 1,
+        teamId: "360",
+        teamName: "Liverpool",
+        shortName: "Liverpool",
+        abbreviation: "LIV",
+        logoUrl: "https://example.com/liv.png",
+        played: 10,
+        wins: 8,
+        draws: 1,
+        losses: 1,
+        goalsFor: 20,
+        goalsAgainst: 8,
+        goalDiff: "+12",
+        points: 25,
+        noteDescription: null,
+      },
+      {
+        rank: 2,
+        teamId: "359",
+        teamName: "Arsenal",
+        shortName: "Arsenal",
+        abbreviation: "ARS",
+        logoUrl: "https://example.com/ars.png",
+        played: 10,
+        wins: 7,
+        draws: 2,
+        losses: 1,
+        goalsFor: 18,
+        goalsAgainst: 7,
+        goalDiff: "+11",
+        points: 23,
+        noteDescription: null,
+      },
+    ]);
+
+    expect(clubs).toHaveLength(2);
+    expect(clubs[0]).toEqual({
+      id: "359",
+      name: "Arsenal",
+      shortName: "Arsenal",
+      abbreviation: "ARS",
+      colorHex: null,
+      logoUrl: "https://example.com/ars.png",
+    });
+    expect(clubs[1]?.name).toBe("Liverpool");
   });
 });

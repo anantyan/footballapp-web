@@ -11,7 +11,7 @@ import type {
   StandingRow,
 } from "@/domain/entities/football.entity";
 
-const ESPN_SITE_API = "https://site.api.espn.com/apis";
+const ESPN_SITE_API = "https://site.web.api.espn.com/apis";
 
 async function espnGet<T>(url: string, signal?: AbortSignal): Promise<T> {
   const resp = await fetch(url, { signal });
@@ -172,43 +172,26 @@ export async function fetchLeagueStandings(
   return mapStandingsResponse(raw);
 }
 
-interface RawTeamsResp {
-  sports?: Array<{
-    leagues?: Array<{
-      teams?: Array<{
-        team?: {
-          id?: string;
-          displayName?: string;
-          shortDisplayName?: string;
-          abbreviation?: string;
-          color?: string;
-          logos?: Array<{ href?: string }>;
-        };
-      }>;
-    }>;
-  }>;
+export function mapStandingsToClubs(rows: StandingRow[]): ClubItem[] {
+  return rows
+    .map((r) => ({
+      id: r.teamId,
+      name: r.teamName,
+      shortName: r.shortName,
+      abbreviation: r.abbreviation,
+      colorHex: null,
+      logoUrl: r.logoUrl,
+    }))
+    .filter((c) => c.id.length > 0)
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function fetchLeagueClubs(
   league: LeagueCode,
   signal?: AbortSignal,
 ): Promise<ClubItem[]> {
-  const raw = await espnGet<RawTeamsResp>(
-    `${ESPN_SITE_API}/site/v2/sports/soccer/${league}/teams`,
-    signal,
-  );
-  const teams = raw.sports?.[0]?.leagues?.[0]?.teams ?? [];
-  return teams
-    .map((t) => ({
-      id: t.team?.id ?? "",
-      name: t.team?.displayName ?? "Club",
-      shortName: t.team?.shortDisplayName ?? t.team?.displayName ?? "Club",
-      abbreviation: t.team?.abbreviation ?? "---",
-      colorHex: t.team?.color ? `#${t.team.color}` : null,
-      logoUrl: t.team?.logos?.[0]?.href ?? null,
-    }))
-    .filter((c) => c.id.length > 0)
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const rows = await fetchLeagueStandings(league, signal);
+  return mapStandingsToClubs(rows);
 }
 
 interface RawNewsResp {
