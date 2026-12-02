@@ -1,0 +1,55 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/geist-mono";
+
+:root,
+[data-theme="dark"] {
+  --fb-bg: #0a0f14;
+  --fb-surface: #111822;
+  --fb-elevated: #182230;
+  --fb-border: #1e293b;
+  --fb-ink: #f8fafc;
+  --fb-muted: #94a3b8;
+  --fb-emerald: #10b981;
+  --fb-emerald-hover: #059669;
+  --fb-emerald-fg: #03150e;
+  --fb-live: #ef4444;
+}
+
+[data-theme="light"] {
+  --fb-bg: #f8fafc;
+  --fb-surface: #ffffff;
+  --fb-elevated: #f1f5f9;
+  --fb-border: #e2e8f0;
+  --fb-ink: #0f172a;
+  --fb-muted: #475569;
+  --fb-emerald: #059669;
+  --fb-emerald-hover: #047857;
+  --fb-emerald-fg: #ffffff;
+  --fb-live: #dc2626;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background-color: var(--fb-bg);
+  color: var(--fb-ink);
+  font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-mono-num {
+  font-family: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+dialog {
+  margin: 0;
+}
